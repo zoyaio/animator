@@ -1,0 +1,3 @@
+# Gleam links each package's priv folder to a path on this computer, which
+# breaks GitHub Pages.
+build/dev/javascript/*/priv
