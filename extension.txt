@@ -1,0 +1,47 @@
+Extension: Cover & Reveal, with coloured lines
+
+1. Coloured lines
+- New shape ColorLine(start, end, color), added to Shape in shape.gleam and to
+  the constructors table in evaluator.gleam. Path and Line are unchanged.
+- Colours are written with a new Rgb(r, g, b) constructor (each 0 to 255), e.g.
+  ColorLine(Point(0, 0), Point(100, 0), Rgb(200, 30, 40)). Out-of-range values
+  are a "bad drawing" error. Plain Lines keep the default cream colour.
+- ColorLine and Rgb are listed in the Built-ins reference panel.
+
+2. The cover function
+- A drawing may define an optional fn cover(shape_slider: Int) -> List(Path).
+  Its paths are drawn all at once as a solid layer over the drawing, which keeps
+  animating underneath. Areas are filled with thick lines.
+- With no cover function, the app behaves exactly as before.
+- An error in cover is shown in the error bar ("in cover: ...") and the drawing
+  is shown uncovered.
+
+3. The eraser
+- Dragging the mouse (or a finger) over the canvas erases the cover along the
+  stroke, revealing the drawing beneath. An eraser-size slider sets its width,
+  and the pointer shows the eraser's size as a circle.
+- A re-cover button puts the whole cover back.
+
+4. Automatic reveals
+- A separate reveal menu, in its own panel with a different colour from the
+  green playback controls, offers wipe (a soft edge sweeps across), fade (the
+  cover turns transparent), and peel (a corner folds back diagonally until the
+  cover is gone). A reveal button plays the chosen one over about 1.5 seconds.
+- Reveals and the eraser can be mixed: erase part, then reveal the rest.
+
+5. When the cover comes back
+- Opening a drawing or pressing re-cover restores the cover. Replaying the
+  animation does not. Typing keeps erased areas erased; editing cover redraws
+  the cover but keeps what was erased. While frozen, cover edits are ignored.
+
+6. Default covers and examples
+- A cover menu adds a ready-made cover function to the open drawing's code:
+  plain grey scratch card, gift wrap (coloured stripes, a ribbon cross, and a
+  bow), and snow drift.
+- New examples: a drawing under gift wrap, a scratch card hiding a coloured
+  drawing, and a multicoloured fan. On load, examples missing from a saved
+  library are added by name, without overwriting anything.
+
+7. Limits and compatibility
+- Cover paths count toward the same path and step limits as the drawing.
+- Files in test/ are not changed, so the provided tests still compile and pass.

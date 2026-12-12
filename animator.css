@@ -1,0 +1,459 @@
+/* All styling for the Animator app. Its code only attaches class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.code-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #0a0a14;
+  transition: background-color 0.6s ease;
+  container-type: size;
+}
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+  /* Above the freeze-mode snow, which falls behind the drawing. */
+  position: relative;
+  z-index: 1;
+}
+
+/* Freezes the drawing, overlaid on the top-right of the animation area. Lit up
+   while the drawing is frozen. */
+.freeze-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+}
+.freeze-btn.active {
+  background: #3a5a8a;
+  border-color: #89ddff;
+  color: #ffffff;
+}
+
+/* Why the code can't be drawn, directly under the editor. */
+.code-error {
+  padding: 8px 14px;
+  background: #3a1420;
+  border-top: 1px solid #a0404a;
+  color: #ffb4b4;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 30%;
+  overflow: auto;
+}
+
+/* The playback controls: a slightly green, see-through panel overlaid on the
+   bottom of the animation area. It's a grid: the replay and pause buttons on
+   the left, beside the two sliders, whose labels, tracks, and values each line
+   up in their own column. */
+.controls {
+  position: absolute;
+  /* Centred with auto margins rather than left: 50%, which would only let the
+     panel use half the area's width and squeeze the sliders. */
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  width: max-content;
+  bottom: 14px;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: auto auto minmax(90px, 170px) 5ch auto;
+  grid-auto-rows: 22px;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 6px;
+  padding: 8px 14px;
+  max-width: calc(100% - 28px);
+  background: rgba(24, 58, 42, 0.72);
+  border: 1px solid #3f7a58;
+  border-radius: 6px;
+  backdrop-filter: blur(3px);
+}
+/* The buttons sit side by side, centred across both slider rows, with a divider
+   between them and the sliders. */
+.control-buttons {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  display: flex;
+  gap: 6px;
+  padding-right: 12px;
+  border-right: 1px solid rgba(111, 207, 151, 0.3);
+  height: 100%;
+  align-items: center;
+}
+/* Each slider's label element steps aside so its three parts are grid cells. */
+.control { display: contents; }
+.control-label {
+  grid-column: 2;
+  font-family: monospace;
+  font-size: 12px;
+  color: #9fd8b4;
+}
+.control-slider {
+  grid-column: 3;
+  width: 100%;
+  accent-color: #6fcf97;
+  cursor: pointer;
+}
+.control-value {
+  grid-column: 4;
+  text-align: right;
+  font-family: monospace;
+  font-size: 12px;
+  color: #e8f5ec;
+}
+.control-btn {
+  min-width: 30px;
+  background: rgba(40, 90, 64, 0.85);
+  border-color: #4f9a70;
+  color: #e8f5ec;
+}
+.control-btn:hover { background: rgba(60, 120, 86, 0.95); }
+
+/* ── Freeze mode: an icy blue background with snow falling behind the drawing ── */
+
+.canvas-area.frozen { background-color: #102a52; }
+
+.snow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.snowflake {
+  position: absolute;
+  top: -10px;
+  border-radius: 50%;
+  background: #f4f9ff;
+  opacity: 0.8;
+  box-shadow: 0 0 4px rgba(220, 235, 255, 0.8);
+  animation-name: snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+/* Each flake falls the full height of the animation area, drifting sideways by
+   its own --drift. */
+@keyframes snowfall {
+  from { transform: translate(0, 0); }
+  50% { transform: translate(var(--drift), calc(50cqh + 10px)); }
+  to { transform: translate(0, calc(100cqh + 20px)); }
+}
+/* For people who ask their system for less motion, freeze mode is just blue. */
+@media (prefers-reduced-motion: reduce) {
+  .snow { display: none; }
+}
+
+/* ── Drawing menu (code panel header) ─────────────────────────────────────── */
+
+/* An archive icon, then a compact drop-down showing the open drawing's name. */
+.library-menu {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.library-icon { font-size: 18px; line-height: 1; }
+.library-select {
+  max-width: 220px;
+  padding: 4px 8px;
+  background: #2a2a4a;
+  color: #e8d8b0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  font-family: 'Georgia', serif;
+  font-size: 15px;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+}
+.library-select:hover { background: #3a3a5e; }
+.library-select:focus-visible { outline: 2px solid #89ddff; outline-offset: 1px; }
+/* Shown for a few seconds when a new drawing's name is already taken. */
+.library-notice {
+  padding: 3px 8px;
+  border: 1px solid #c0505a;
+  border-radius: 4px;
+  background: #3a1420;
+  color: #ff9a9a;
+  font-size: 12px;
+}
+
+/* ── Cover panel (top of the animation area) ────────────────────────────────── */
+
+/* Everything about the cover, in warm gold: the template menu, the eraser's
+   size, putting the cover back, and the automatic reveals. Centred along the
+   top, between the show-code and freeze buttons. */
+.cover-panel {
+  position: absolute;
+  top: 12px;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  width: max-content;
+  max-width: calc(100% - 120px);
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 10px;
+  padding: 7px 12px;
+  background: rgba(92, 64, 12, 0.78);
+  border: 1px solid #c99a3a;
+  border-radius: 6px;
+  backdrop-filter: blur(3px);
+  font-family: monospace;
+  font-size: 12px;
+  color: #ffe6a8;
+}
+.cover-select {
+  padding: 3px 6px;
+  background: rgba(60, 40, 6, 0.9);
+  color: #ffe6a8;
+  border: 1px solid #c99a3a;
+  border-radius: 4px;
+  font-family: monospace;
+  font-size: 12px;
+  cursor: pointer;
+}
+.cover-eraser {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #f5cf7a;
+}
+.cover-slider {
+  width: 110px;
+  accent-color: #f2b84b;
+  cursor: pointer;
+}
+.cover-value {
+  min-width: 3ch;
+  text-align: right;
+  color: #fff3d6;
+}
+.cover-btn {
+  min-width: 30px;
+  background: rgba(120, 84, 18, 0.9);
+  border-color: #d9a845;
+  color: #fff3d6;
+}
+.cover-btn:hover { background: rgba(150, 106, 26, 0.95); }
+.cover-divider {
+  width: 1px;
+  align-self: stretch;
+  background: rgba(242, 184, 75, 0.4);
+}
+/* Shown dimmed while the drawing has no cover to erase or reveal. */
+.cover-panel :disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+/* The template menu's keyed wrapper takes no space of its own. */
+.cover-template { display: contents; }
+
+/* The cover panel's action buttons (re-cover and reveal) are green, like "GO". */
+.cover-btn.go-btn {
+  gap: 5px;
+  background: #2f8f46;
+  border-color: #7fdc8f;
+  color: #ffffff;
+  font-family: monospace;
+  font-size: 12px;
+}
+.cover-btn.go-btn:hover { background: #3aa856; }
+
+/* A little eraser, tilted: a pink end on a white block. */
+.eraser-icon {
+  display: inline-block;
+  width: 20px;
+  height: 10px;
+  border-radius: 2px;
+  border: 1px solid #fff3d6;
+  background: linear-gradient(90deg, #f48fb1 0 42%, #f7f2e6 42%);
+  transform: rotate(-30deg);
+}
+
+/* ── Collapsible panels ──────────────────────────────────────────────────────── */
+
+/* Each panel's hide/show button: small and quiet beside the panel's controls. */
+.panel-toggle {
+  padding: 3px 7px;
+  font-size: 11px;
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+.cover-panel .panel-toggle { color: #ffe6a8; }
+.controls .panel-toggle { color: #cfe8d6; }
+/* In the playback grid, the toggle sits in its own column at the right. */
+.controls > .panel-toggle {
+  grid-column: 5;
+  grid-row: 1 / span 2;
+}
+/* A collapsed panel is just its toggle: a small tab in the panel's colour. */
+.collapsed > :not(.panel-toggle) { display: none !important; }
+.cover-panel.collapsed,
+.controls.collapsed {
+  display: flex;
+  padding: 4px;
+}
+.collapsed > .panel-toggle {
+  font-size: 13px;
+  border-color: transparent;
+}
+
