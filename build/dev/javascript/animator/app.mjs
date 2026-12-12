@@ -12,11 +12,11 @@ import * as $attr from "../lustre/lustre/attribute.mjs";
 import * as $effect from "../lustre/lustre/effect.mjs";
 import * as $element from "../lustre/lustre/element.mjs";
 import * as $html from "../lustre/lustre/element/html.mjs";
-import * as $keyed from "../lustre/lustre/element/keyed.mjs";
 import * as $event from "../lustre/lustre/event.mjs";
 import * as $builtins from "./builtins.mjs";
 import * as $covers from "./covers.mjs";
 import * as $data from "./data.mjs";
+import { setSelectValue as set_select_value } from "./dom_ffi.mjs";
 import * as $drawing from "./drawing.mjs";
 import * as $editor from "./editor.mjs";
 import * as $errors from "./errors.mjs";
@@ -37,10 +37,9 @@ import { after } from "./timer_ffi.mjs";
 const FILEPATH = "src\\app.gleam";
 
 export class Model extends $CustomType {
-  constructor(library, menu_version, notice, notices, code_open, error, cover_error, has_cover, eraser, reveal, cover_panel_open, controls_open, cover_menu_version, frozen, edits, shape, speed, paused) {
+  constructor(library, notice, notices, code_open, error, cover_error, has_cover, eraser, reveal, cover_panel_open, controls_open, frozen, edits, shape, speed, paused) {
     super();
     this.library = library;
-    this.menu_version = menu_version;
     this.notice = notice;
     this.notices = notices;
     this.code_open = code_open;
@@ -51,7 +50,6 @@ export class Model extends $CustomType {
     this.reveal = reveal;
     this.cover_panel_open = cover_panel_open;
     this.controls_open = controls_open;
-    this.cover_menu_version = cover_menu_version;
     this.frozen = frozen;
     this.edits = edits;
     this.shape = shape;
@@ -59,9 +57,8 @@ export class Model extends $CustomType {
     this.paused = paused;
   }
 }
-export const Model$Model = (library, menu_version, notice, notices, code_open, error, cover_error, has_cover, eraser, reveal, cover_panel_open, controls_open, cover_menu_version, frozen, edits, shape, speed, paused) =>
+export const Model$Model = (library, notice, notices, code_open, error, cover_error, has_cover, eraser, reveal, cover_panel_open, controls_open, frozen, edits, shape, speed, paused) =>
   new Model(library,
-  menu_version,
   notice,
   notices,
   code_open,
@@ -72,7 +69,6 @@ export const Model$Model = (library, menu_version, notice, notices, code_open, e
   reveal,
   cover_panel_open,
   controls_open,
-  cover_menu_version,
   frozen,
   edits,
   shape,
@@ -81,41 +77,36 @@ export const Model$Model = (library, menu_version, notice, notices, code_open, e
 export const Model$isModel = (value) => value instanceof Model;
 export const Model$Model$library = (value) => value.library;
 export const Model$Model$0 = (value) => value.library;
-export const Model$Model$menu_version = (value) => value.menu_version;
-export const Model$Model$1 = (value) => value.menu_version;
 export const Model$Model$notice = (value) => value.notice;
-export const Model$Model$2 = (value) => value.notice;
+export const Model$Model$1 = (value) => value.notice;
 export const Model$Model$notices = (value) => value.notices;
-export const Model$Model$3 = (value) => value.notices;
+export const Model$Model$2 = (value) => value.notices;
 export const Model$Model$code_open = (value) => value.code_open;
-export const Model$Model$4 = (value) => value.code_open;
+export const Model$Model$3 = (value) => value.code_open;
 export const Model$Model$error = (value) => value.error;
-export const Model$Model$5 = (value) => value.error;
+export const Model$Model$4 = (value) => value.error;
 export const Model$Model$cover_error = (value) => value.cover_error;
-export const Model$Model$6 = (value) => value.cover_error;
+export const Model$Model$5 = (value) => value.cover_error;
 export const Model$Model$has_cover = (value) => value.has_cover;
-export const Model$Model$7 = (value) => value.has_cover;
+export const Model$Model$6 = (value) => value.has_cover;
 export const Model$Model$eraser = (value) => value.eraser;
-export const Model$Model$8 = (value) => value.eraser;
+export const Model$Model$7 = (value) => value.eraser;
 export const Model$Model$reveal = (value) => value.reveal;
-export const Model$Model$9 = (value) => value.reveal;
+export const Model$Model$8 = (value) => value.reveal;
 export const Model$Model$cover_panel_open = (value) => value.cover_panel_open;
-export const Model$Model$10 = (value) => value.cover_panel_open;
+export const Model$Model$9 = (value) => value.cover_panel_open;
 export const Model$Model$controls_open = (value) => value.controls_open;
-export const Model$Model$11 = (value) => value.controls_open;
-export const Model$Model$cover_menu_version = (value) =>
-  value.cover_menu_version;
-export const Model$Model$12 = (value) => value.cover_menu_version;
+export const Model$Model$10 = (value) => value.controls_open;
 export const Model$Model$frozen = (value) => value.frozen;
-export const Model$Model$13 = (value) => value.frozen;
+export const Model$Model$11 = (value) => value.frozen;
 export const Model$Model$edits = (value) => value.edits;
-export const Model$Model$14 = (value) => value.edits;
+export const Model$Model$12 = (value) => value.edits;
 export const Model$Model$shape = (value) => value.shape;
-export const Model$Model$15 = (value) => value.shape;
+export const Model$Model$13 = (value) => value.shape;
 export const Model$Model$speed = (value) => value.speed;
-export const Model$Model$16 = (value) => value.speed;
+export const Model$Model$14 = (value) => value.speed;
 export const Model$Model$paused = (value) => value.paused;
-export const Model$Model$17 = (value) => value.paused;
+export const Model$Model$15 = (value) => value.paused;
 
 export class SetCode extends $CustomType {
   constructor($0) {
@@ -396,7 +387,6 @@ export const include_video_in_gallery = false;
 export function init(_) {
   let model = new Model(
     $data.examples_library(),
-    0,
     Option$None$const,
     0,
     true,
@@ -407,7 +397,6 @@ export function init(_) {
     "wipe",
     true,
     true,
-    0,
     false,
     0,
     initial_shape,
@@ -491,7 +480,6 @@ function show_drawn(model, drawn) {
   return [
     new Model(
       model.library,
-      model.menu_version,
       model.notice,
       model.notices,
       model.code_open,
@@ -502,7 +490,6 @@ function show_drawn(model, drawn) {
       model.reveal,
       model.cover_panel_open,
       model.controls_open,
-      model.cover_menu_version,
       model.frozen,
       model.edits,
       model.shape,
@@ -537,7 +524,6 @@ function draw_source(model) {
       return [
         new Model(
           model.library,
-          model.menu_version,
           model.notice,
           model.notices,
           model.code_open,
@@ -548,7 +534,6 @@ function draw_source(model) {
           model.reveal,
           model.cover_panel_open,
           model.controls_open,
-          model.cover_menu_version,
           model.frozen,
           model.edits,
           model.shape,
@@ -566,7 +551,6 @@ function draw_source(model) {
     return [
       new Model(
         model.library,
-        model.menu_version,
         model.notice,
         model.notices,
         model.code_open,
@@ -577,7 +561,6 @@ function draw_source(model) {
         model.reveal,
         model.cover_panel_open,
         model.controls_open,
-        model.cover_menu_version,
         model.frozen,
         model.edits,
         model.shape,
@@ -601,7 +584,6 @@ function show_opened(model) {
   let source = $data.open_source(model.library);
   let model$1 = new Model(
     model.library,
-    model.menu_version,
     Option$None$const,
     model.notices,
     model.code_open,
@@ -612,7 +594,6 @@ function show_opened(model) {
     model.reveal,
     model.cover_panel_open,
     model.controls_open,
-    model.cover_menu_version,
     model.frozen,
     model.edits + 1,
     model.shape,
@@ -628,7 +609,6 @@ function show_opened(model) {
       return [
         new Model(
           model$1.library,
-          model$1.menu_version,
           model$1.notice,
           model$1.notices,
           model$1.code_open,
@@ -639,7 +619,6 @@ function show_opened(model) {
           model$1.reveal,
           model$1.cover_panel_open,
           model$1.controls_open,
-          model$1.cover_menu_version,
           model$1.frozen,
           model$1.edits,
           model$1.shape,
@@ -653,7 +632,6 @@ function show_opened(model) {
       return [
         new Model(
           model$1.library,
-          model$1.menu_version,
           model$1.notice,
           model$1.notices,
           model$1.code_open,
@@ -664,7 +642,6 @@ function show_opened(model) {
           model$1.reveal,
           model$1.cover_panel_open,
           model$1.controls_open,
-          model$1.cover_menu_version,
           model$1.frozen,
           model$1.edits,
           model$1.shape,
@@ -704,7 +681,6 @@ function show_opened(model) {
     return [
       new Model(
         model$1.library,
-        model$1.menu_version,
         model$1.notice,
         model$1.notices,
         model$1.code_open,
@@ -715,7 +691,6 @@ function show_opened(model) {
         model$1.reveal,
         model$1.cover_panel_open,
         model$1.controls_open,
-        model$1.cover_menu_version,
         model$1.frozen,
         model$1.edits,
         model$1.shape,
@@ -762,7 +737,6 @@ function show_notice(model, text) {
   return [
     new Model(
       model.library,
-      model.menu_version,
       new Some(text),
       notices,
       model.code_open,
@@ -773,7 +747,6 @@ function show_notice(model, text) {
       model.reveal,
       model.cover_panel_open,
       model.controls_open,
-      model.cover_menu_version,
       model.frozen,
       model.edits,
       model.shape,
@@ -784,13 +757,29 @@ function show_notice(model, text) {
   ];
 }
 
+function with_menus_synced(update_rest) {
+  let $ = update_rest();
+  let model = $[0];
+  let effects = $[1];
+  let open = model.library.open;
+  let sync = $effect.after_paint(
+    (_, _1) => {
+      set_select_value("[data-test-id=\"drawing-select\"]", open);
+      return set_select_value(".cover-template-select", "");
+    },
+  );
+  return [
+    model,
+    $effect.batch(listPrepend(effects, listPrepend(sync, $List$Empty$const))),
+  ];
+}
+
 export function update(model, msg) {
   if (msg instanceof SetCode) {
     let text = msg[0];
     let library = $data.set_open_source(model.library, text);
     let model$1 = new Model(
       library,
-      model.menu_version,
       model.notice,
       model.notices,
       model.code_open,
@@ -801,7 +790,6 @@ export function update(model, msg) {
       model.reveal,
       model.cover_panel_open,
       model.controls_open,
-      model.cover_menu_version,
       model.frozen,
       model.edits + 1,
       model.shape,
@@ -837,7 +825,6 @@ export function update(model, msg) {
     return show_opened(
       new Model(
         library,
-        model.menu_version,
         model.notice,
         model.notices,
         model.code_open,
@@ -848,7 +835,6 @@ export function update(model, msg) {
         model.reveal,
         model.cover_panel_open,
         model.controls_open,
-        model.cover_menu_version,
         model.frozen,
         model.edits,
         model.shape,
@@ -858,125 +844,109 @@ export function update(model, msg) {
     );
   } else if (msg instanceof ChooseDrawing) {
     let choice = msg[0];
-    let model$1 = new Model(
-      model.library,
-      model.menu_version + 1,
-      model.notice,
-      model.notices,
-      model.code_open,
-      model.error,
-      model.cover_error,
-      model.has_cover,
-      model.eraser,
-      model.reveal,
-      model.cover_panel_open,
-      model.controls_open,
-      model.cover_menu_version,
-      model.frozen,
-      model.edits,
-      model.shape,
-      model.speed,
-      model.paused,
-    );
-    let $ = choice === new_drawing_value;
-    if ($) {
-      return [
-        model$1,
-        $effect.from(
-          (dispatch) => {
-            return dispatch(new NameChosen($data.prompt_drawing_name()));
-          },
-        ),
-      ];
-    } else {
-      let $1 = $data.open(model$1.library, choice);
-      if ($1 instanceof Ok) {
-        let library = $1[0];
-        let $2 = show_opened(
-          new Model(
-            library,
-            model$1.menu_version,
-            model$1.notice,
-            model$1.notices,
-            model$1.code_open,
-            model$1.error,
-            model$1.cover_error,
-            model$1.has_cover,
-            model$1.eraser,
-            model$1.reveal,
-            model$1.cover_panel_open,
-            model$1.controls_open,
-            model$1.cover_menu_version,
-            model$1.frozen,
-            model$1.edits,
-            model$1.shape,
-            model$1.speed,
-            model$1.paused,
-          ),
-        );
-        let model$2 = $2[0];
-        let effects = $2[1];
-        return [
-          model$2,
-          $effect.batch(
-            listPrepend(
-              save($data.save_index, library),
-              listPrepend(effects, $List$Empty$const),
+    return with_menus_synced(
+      () => {
+        let $ = choice === new_drawing_value;
+        if ($) {
+          return [
+            model,
+            $effect.from(
+              (dispatch) => {
+                return dispatch(new NameChosen($data.prompt_drawing_name()));
+              },
             ),
-          ),
-        ];
-      } else {
-        return [model$1, $effect.none()];
-      }
-    }
+          ];
+        } else {
+          let $1 = $data.open(model.library, choice);
+          if ($1 instanceof Ok) {
+            let library = $1[0];
+            let $2 = show_opened(
+              new Model(
+                library,
+                model.notice,
+                model.notices,
+                model.code_open,
+                model.error,
+                model.cover_error,
+                model.has_cover,
+                model.eraser,
+                model.reveal,
+                model.cover_panel_open,
+                model.controls_open,
+                model.frozen,
+                model.edits,
+                model.shape,
+                model.speed,
+                model.paused,
+              ),
+            );
+            let model$1 = $2[0];
+            let effects = $2[1];
+            return [
+              model$1,
+              $effect.batch(
+                listPrepend(
+                  save($data.save_index, library),
+                  listPrepend(effects, $List$Empty$const),
+                ),
+              ),
+            ];
+          } else {
+            return [model, $effect.none()];
+          }
+        }
+      },
+    );
   } else if (msg instanceof NameChosen) {
     let name = msg[0];
-    let $ = $string.trim(name);
-    let $1 = $data.add(model.library, name);
-    if ($ === "") {
-      return [model, $effect.none()];
-    } else if ($1 instanceof Ok) {
-      let library = $1[0];
-      let $2 = show_opened(
-        new Model(
-          library,
-          model.menu_version,
-          model.notice,
-          model.notices,
-          model.code_open,
-          model.error,
-          model.cover_error,
-          model.has_cover,
-          model.eraser,
-          model.reveal,
-          model.cover_panel_open,
-          model.controls_open,
-          model.cover_menu_version,
-          model.frozen,
-          model.edits,
-          model.shape,
-          model.speed,
-          model.paused,
-        ),
-      );
-      let model$1 = $2[0];
-      let effects = $2[1];
-      return [
-        model$1,
-        $effect.batch(
-          listPrepend(
-            save($data.save_open_source, library),
-            listPrepend(
-              save($data.save_index, library),
-              listPrepend(effects, $List$Empty$const),
+    return with_menus_synced(
+      () => {
+        let $ = $string.trim(name);
+        let $1 = $data.add(model.library, name);
+        if ($ === "") {
+          return [model, $effect.none()];
+        } else if ($1 instanceof Ok) {
+          let library = $1[0];
+          let $2 = show_opened(
+            new Model(
+              library,
+              model.notice,
+              model.notices,
+              model.code_open,
+              model.error,
+              model.cover_error,
+              model.has_cover,
+              model.eraser,
+              model.reveal,
+              model.cover_panel_open,
+              model.controls_open,
+              model.frozen,
+              model.edits,
+              model.shape,
+              model.speed,
+              model.paused,
             ),
-          ),
-        ),
-      ];
-    } else {
-      let trimmed = $;
-      return show_notice(model, ("name “" + trimmed) + "” is unavailable");
-    }
+          );
+          let model$1 = $2[0];
+          let effects = $2[1];
+          return [
+            model$1,
+            $effect.batch(
+              listPrepend(
+                save($data.save_open_source, library),
+                listPrepend(
+                  save($data.save_index, library),
+                  listPrepend(effects, $List$Empty$const),
+                ),
+              ),
+            ),
+          ];
+        } else {
+          let trimmed = $;
+          return show_notice(model, ("name “" + trimmed) + "” is unavailable");
+        }
+      },
+    );
   } else if (msg instanceof ClearNotice) {
     let notices = msg.notices;
     let $ = notices === model.notices;
@@ -984,7 +954,6 @@ export function update(model, msg) {
       return [
         new Model(
           model.library,
-          model.menu_version,
           Option$None$const,
           model.notices,
           model.code_open,
@@ -995,7 +964,6 @@ export function update(model, msg) {
           model.reveal,
           model.cover_panel_open,
           model.controls_open,
-          model.cover_menu_version,
           model.frozen,
           model.edits,
           model.shape,
@@ -1012,7 +980,6 @@ export function update(model, msg) {
     return draw_source(
       new Model(
         model.library,
-        model.menu_version,
         model.notice,
         model.notices,
         model.code_open,
@@ -1023,7 +990,6 @@ export function update(model, msg) {
         model.reveal,
         model.cover_panel_open,
         model.controls_open,
-        model.cover_menu_version,
         model.frozen,
         model.edits,
         shape,
@@ -1035,7 +1001,6 @@ export function update(model, msg) {
     let speed = msg[0];
     let model$1 = new Model(
       model.library,
-      model.menu_version,
       model.notice,
       model.notices,
       model.code_open,
@@ -1046,7 +1011,6 @@ export function update(model, msg) {
       model.reveal,
       model.cover_panel_open,
       model.controls_open,
-      model.cover_menu_version,
       model.frozen,
       model.edits,
       model.shape,
@@ -1057,7 +1021,6 @@ export function update(model, msg) {
   } else if (msg instanceof TogglePause) {
     let model$1 = new Model(
       model.library,
-      model.menu_version,
       model.notice,
       model.notices,
       model.code_open,
@@ -1068,7 +1031,6 @@ export function update(model, msg) {
       model.reveal,
       model.cover_panel_open,
       model.controls_open,
-      model.cover_menu_version,
       model.frozen,
       model.edits,
       model.shape,
@@ -1079,7 +1041,6 @@ export function update(model, msg) {
   } else if (msg instanceof Replay) {
     let model$1 = new Model(
       model.library,
-      model.menu_version,
       model.notice,
       model.notices,
       model.code_open,
@@ -1090,7 +1051,6 @@ export function update(model, msg) {
       model.reveal,
       model.cover_panel_open,
       model.controls_open,
-      model.cover_menu_version,
       model.frozen,
       model.edits,
       model.shape,
@@ -1120,7 +1080,6 @@ export function update(model, msg) {
       let $1 = draw_source(
         new Model(
           model.library,
-          model.menu_version,
           model.notice,
           model.notices,
           model.code_open,
@@ -1131,7 +1090,6 @@ export function update(model, msg) {
           model.reveal,
           model.cover_panel_open,
           model.controls_open,
-          model.cover_menu_version,
           false,
           model.edits,
           model.shape,
@@ -1159,7 +1117,6 @@ export function update(model, msg) {
       return [
         new Model(
           model.library,
-          model.menu_version,
           model.notice,
           model.notices,
           model.code_open,
@@ -1170,7 +1127,6 @@ export function update(model, msg) {
           model.reveal,
           model.cover_panel_open,
           model.controls_open,
-          model.cover_menu_version,
           true,
           model.edits,
           model.shape,
@@ -1185,7 +1141,6 @@ export function update(model, msg) {
     return [
       new Model(
         model.library,
-        model.menu_version,
         model.notice,
         model.notices,
         model.code_open,
@@ -1196,7 +1151,6 @@ export function update(model, msg) {
         model.reveal,
         model.cover_panel_open,
         model.controls_open,
-        model.cover_menu_version,
         model.frozen,
         model.edits,
         model.shape,
@@ -1212,7 +1166,6 @@ export function update(model, msg) {
     return [
       new Model(
         model.library,
-        model.menu_version,
         model.notice,
         model.notices,
         model.code_open,
@@ -1223,7 +1176,6 @@ export function update(model, msg) {
         kind,
         model.cover_panel_open,
         model.controls_open,
-        model.cover_menu_version,
         model.frozen,
         model.edits,
         model.shape,
@@ -1241,124 +1193,112 @@ export function update(model, msg) {
     return [model, recover()];
   } else if (msg instanceof ChooseCover) {
     let choice = msg[0];
-    let model$1 = new Model(
-      model.library,
-      model.menu_version,
-      model.notice,
-      model.notices,
-      model.code_open,
-      model.error,
-      model.cover_error,
-      model.has_cover,
-      model.eraser,
-      model.reveal,
-      model.cover_panel_open,
-      model.controls_open,
-      model.cover_menu_version + 1,
-      model.frozen,
-      model.edits,
-      model.shape,
-      model.speed,
-      model.paused,
-    );
-    let removing = choice === no_cover_value;
-    return $bool.guard(
-      !removing && $result.is_error($covers.template(choice)),
-      [model$1, $effect.none()],
+    return with_menus_synced(
       () => {
-        let $ = $covers.has_cover($data.open_source(model$1.library));
-        if ($) {
-          let _block;
-          if (removing) {
-            _block = "Remove this drawing's cover function?";
-          } else {
-            _block = "This drawing already has a cover function. Replace it?";
-          }
-          let question = _block;
-          return [
-            model$1,
-            $effect.from(
-              (dispatch) => {
-                let $1 = $data.confirm(question);
-                if ($1) {
-                  return dispatch(new ApplyCover(choice));
-                } else {
-                  return undefined;
-                }
-              },
-            ),
-          ];
-        } else if (removing) {
-          return [model$1, $effect.none()];
-        } else {
-          return update(model$1, new ApplyCover(choice));
-        }
+        let removing = choice === no_cover_value;
+        return $bool.guard(
+          !removing && $result.is_error($covers.template(choice)),
+          [model, $effect.none()],
+          () => {
+            let $ = $covers.has_cover($data.open_source(model.library));
+            if ($) {
+              let _block;
+              if (removing) {
+                _block = "Remove this drawing's cover function?";
+              } else {
+                _block = "This drawing already has a cover function. Replace it?";
+              }
+              let question = _block;
+              return [
+                model,
+                $effect.from(
+                  (dispatch) => {
+                    let $1 = $data.confirm(question);
+                    if ($1) {
+                      return dispatch(new ApplyCover(choice));
+                    } else {
+                      return undefined;
+                    }
+                  },
+                ),
+              ];
+            } else if (removing) {
+              return [model, $effect.none()];
+            } else {
+              return update(model, new ApplyCover(choice));
+            }
+          },
+        );
       },
     );
   } else if (msg instanceof ApplyCover) {
     let choice = msg[0];
-    let source = $data.open_source(model.library);
-    let _block;
-    let $ = choice === no_cover_value;
-    if ($) {
-      _block = $covers.without_cover(source);
-    } else {
-      let _pipe = $covers.template(choice);
-      _block = $result.try$(
-        _pipe,
-        (_capture) => { return $covers.with_cover(source, _capture); },
-      );
-    }
-    let changed = _block;
-    if (changed instanceof Ok) {
-      let source$1 = changed[0];
-      let library = $data.set_open_source(model.library, source$1);
-      let model$1 = new Model(
-        library,
-        model.menu_version,
-        model.notice,
-        model.notices,
-        model.code_open,
-        model.error,
-        model.cover_error,
-        model.has_cover,
-        model.eraser,
-        model.reveal,
-        model.cover_panel_open,
-        model.controls_open,
-        model.cover_menu_version,
-        model.frozen,
-        model.edits + 1,
-        model.shape,
-        model.speed,
-        model.paused,
-      );
-      let $1 = draw_source(model$1);
-      let model$2 = $1[0];
-      let draw = $1[1];
-      return [
-        model$2,
-        $effect.batch(
-          listPrepend(
-            save($data.save_open_source, library),
-            listPrepend(
-              $editor.mount(source$1, (var0) => { return new SetCode(var0); }),
-              listPrepend(recover(), listPrepend(draw, $List$Empty$const)),
+    return with_menus_synced(
+      () => {
+        let source = $data.open_source(model.library);
+        let _block;
+        let $ = choice === no_cover_value;
+        if ($) {
+          _block = $covers.without_cover(source);
+        } else {
+          let _pipe = $covers.template(choice);
+          _block = $result.try$(
+            _pipe,
+            (_capture) => { return $covers.with_cover(source, _capture); },
+          );
+        }
+        let changed = _block;
+        if (changed instanceof Ok) {
+          let source$1 = changed[0];
+          let library = $data.set_open_source(model.library, source$1);
+          let model$1 = new Model(
+            library,
+            model.notice,
+            model.notices,
+            model.code_open,
+            model.error,
+            model.cover_error,
+            model.has_cover,
+            model.eraser,
+            model.reveal,
+            model.cover_panel_open,
+            model.controls_open,
+            model.frozen,
+            model.edits + 1,
+            model.shape,
+            model.speed,
+            model.paused,
+          );
+          let $1 = draw_source(model$1);
+          let model$2 = $1[0];
+          let draw = $1[1];
+          return [
+            model$2,
+            $effect.batch(
+              listPrepend(
+                save($data.save_open_source, library),
+                listPrepend(
+                  $editor.mount(
+                    source$1,
+                    (var0) => { return new SetCode(var0); },
+                  ),
+                  listPrepend(recover(), listPrepend(draw, $List$Empty$const)),
+                ),
+              ),
             ),
-          ),
-        ),
-      ];
-    } else {
-      return show_notice(
-        model,
-        "fix the code's syntax error before changing its cover",
-      );
-    }
+          ];
+        } else {
+          return show_notice(
+            model,
+            "fix the code's syntax error before changing its cover",
+          );
+        }
+      },
+    );
   } else if (msg instanceof ToggleCoverPanel) {
     return [
       new Model(
         model.library,
-        model.menu_version,
         model.notice,
         model.notices,
         model.code_open,
@@ -1369,7 +1309,6 @@ export function update(model, msg) {
         model.reveal,
         !model.cover_panel_open,
         model.controls_open,
-        model.cover_menu_version,
         model.frozen,
         model.edits,
         model.shape,
@@ -1382,7 +1321,6 @@ export function update(model, msg) {
     return [
       new Model(
         model.library,
-        model.menu_version,
         model.notice,
         model.notices,
         model.code_open,
@@ -1393,7 +1331,6 @@ export function update(model, msg) {
         model.reveal,
         model.cover_panel_open,
         !model.controls_open,
-        model.cover_menu_version,
         model.frozen,
         model.edits,
         model.shape,
@@ -1406,7 +1343,6 @@ export function update(model, msg) {
     return [
       new Model(
         model.library,
-        model.menu_version,
         model.notice,
         model.notices,
         !model.code_open,
@@ -1417,7 +1353,6 @@ export function update(model, msg) {
         model.reveal,
         model.cover_panel_open,
         model.controls_open,
-        model.cover_menu_version,
         model.frozen,
         model.edits,
         model.shape,
@@ -1627,9 +1562,9 @@ function view_cover_panel(model) {
   let no_cover = !model.has_cover;
   let template_menu = $html.select(
     listPrepend(
-      $attr.class$("cover-select"),
+      $attr.class$("cover-select cover-template-select"),
       listPrepend(
-        $attr.attribute("aria-label", "Add a cover"),
+        $attr.attribute("aria-label", "Select cover layer"),
         listPrepend(
           $attr.attribute(
             "title",
@@ -1716,16 +1651,7 @@ function view_cover_panel(model) {
   return $html.div(
     listPrepend($attr.class$(panel_class), $List$Empty$const),
     listPrepend(
-      $keyed.div(
-        listPrepend($attr.class$("cover-template"), $List$Empty$const),
-        listPrepend(
-          [
-            "templates-" + $int.to_string(model.cover_menu_version),
-            template_menu,
-          ],
-          $List$Empty$const,
-        ),
-      ),
+      template_menu,
       listPrepend(
         $html.label(
           listPrepend(
@@ -2049,26 +1975,17 @@ function view_library_menu(model) {
     );
   }
   let notice = _block;
-  return $keyed.div(
+  return $html.div(
     listPrepend($attr.class$("library-menu"), $List$Empty$const),
     listPrepend(
-      [
-        "icon",
-        $html.span(
-          listPrepend(
-            $attr.class$("library-icon"),
-            listPrepend(
-              $attr.attribute("aria-hidden", "true"),
-              $List$Empty$const,
-            ),
-          ),
-          listPrepend($html.text("🗂"), $List$Empty$const),
+      $html.span(
+        listPrepend(
+          $attr.class$("library-icon"),
+          listPrepend($attr.attribute("aria-hidden", "true"), $List$Empty$const),
         ),
-      ],
-      listPrepend(
-        ["menu-" + $int.to_string(model.menu_version), menu],
-        listPrepend(["notice", notice], $List$Empty$const),
+        listPrepend($html.text("🗂"), $List$Empty$const),
       ),
+      listPrepend(menu, listPrepend(notice, $List$Empty$const)),
     ),
   );
 }
@@ -2109,15 +2026,15 @@ export function main() {
       "let_assert",
       FILEPATH,
       "app",
-      946,
+      948,
       "main",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 31794,
-        end: 31843,
-        pattern_start: 31805,
-        pattern_end: 31810
+        start: 31648,
+        end: 31697,
+        pattern_start: 31659,
+        pattern_end: 31664
       }
     )
   }

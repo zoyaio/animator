@@ -18,7 +18,6 @@ import lustre/attribute as attr
 import lustre/effect.{type Effect}
 import lustre/element.{type Element}
 import lustre/element/html
-import lustre/element/keyed
 import lustre/event
 import parser
 import render
@@ -82,9 +81,6 @@ pub type Model {
   Model(
     // The saved drawings, including the code in the editor (the open drawing's).
     library: Library,
-    // Bumped whenever a drawing is chosen from the menu, so the menu is rebuilt
-    // showing the open drawing (even when "+ New drawing…" changed nothing).
-    menu_version: Int,
     // A short message shown beside the drawing menu, such as a taken name.
     notice: Option(String),
     // Counts notices, so that clearing one can tell whether it's still showing.
@@ -109,9 +105,6 @@ pub type Model {
     // collapsed to small tabs.
     cover_panel_open: Bool,
     controls_open: Bool,
-    // Bumped whenever a cover template is chosen, so the template menu goes back
-    // to its prompt.
-    cover_menu_version: Int,
     // Whether the drawing is frozen: while it is, the canvas ignores edits to
     // the code and keeps showing what it had.
     frozen: Bool,
@@ -175,7 +168,6 @@ pub fn init(_flags: Nil) -> #(Model, Effect(Msg)) {
   let model =
     Model(
       library: data.examples_library(),
-      menu_version: 0,
       notice: None,
       notices: 0,
       code_open: True,
@@ -184,7 +176,6 @@ pub fn init(_flags: Nil) -> #(Model, Effect(Msg)) {
       has_cover: False,
       eraser: initial_eraser,
       reveal: "wipe",
-      cover_menu_version: 0,
       cover_panel_open: True,
       controls_open: True,
       frozen: False,
@@ -406,8 +397,7 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
     // Replacing or removing a cover function asks first, since the editor's
     // undo history doesn't survive the code being replaced.
     ChooseCover(choice) -> {
-      let model =
-        Model(..model, cover_menu_version: model.cover_menu_version + 1)
+      use <- with_menus_synced()
       let removing = choice == no_cover_value
       use <- bool.guard(
         !removing && result.is_error(covers.template(choice)),
@@ -436,6 +426,7 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
     }
 
     ApplyCover(choice) -> {
+      use <- with_menus_synced()
       let source = data.open_source(model.library)
       let changed = case choice == no_cover_value {
         True -> covers.without_cover(source)
@@ -466,7 +457,7 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
     }
 
     ChooseDrawing(choice) -> {
-      let model = Model(..model, menu_version: model.menu_version + 1)
+      use <- with_menus_synced()
       case choice == new_drawing_value {
         True -> #(
           model,
@@ -485,7 +476,8 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
       }
     }
 
-    NameChosen(name) ->
+    NameChosen(name) -> {
+      use <- with_menus_synced()
       case string.trim(name), data.add(model.library, name) {
         // Cancelled, or left blank: nothing changes.
         "", _ -> #(model, effect.none())
@@ -503,6 +495,7 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
           )
         }
       }
+    }
 
     ClearNotice(notices) ->
       case notices == model.notices {
@@ -533,6 +526,26 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
         False -> #(Model(..model, frozen: True), effect.none())
       }
   }
+}
+
+@external(javascript, "./dom_ffi.mjs", "setSelectValue")
+fn set_select_value(selector: String, value: String) -> Nil
+
+// Run update_rest, then put the drawing menu back on the open drawing and the
+// cover menu back on its prompt once the page has been redrawn. A menu choice
+// that changes nothing (cancelling "+ New drawing…", or any cover template)
+// would otherwise leave the menu showing what was chosen.
+fn with_menus_synced(
+  update_rest: fn() -> #(Model, Effect(Msg)),
+) -> #(Model, Effect(Msg)) {
+  let #(model, effects) = update_rest()
+  let open = model.library.open
+  let sync =
+    effect.after_paint(fn(_dispatch, _root) {
+      set_select_value("[data-test-id=\"drawing-select\"]", open)
+      set_select_value(".cover-template-select", "")
+    })
+  #(model, effect.batch([effects, sync]))
 }
 
 // Show text beside the drawing menu for notice_ms.
@@ -585,8 +598,6 @@ fn view_library_menu(model: Model) -> Element(Msg) {
       ],
       list.append(options, [new_option]),
     )
-  // Always an element (empty when there's no notice): an element.none() in a
-  // keyed list breaks Lustre's event handling for everything after it.
   let notice = case model.notice {
     None -> html.span([attr.class("library-notice-slot")], [])
     Some(text) ->
@@ -594,18 +605,13 @@ fn view_library_menu(model: Model) -> Element(Msg) {
         html.text(text),
       ])
   }
-  // Keying the menu by menu_version rebuilds it after each choice, so it
-  // always shows the open drawing.
-  keyed.div([attr.class("library-menu")], [
-    #(
-      "icon",
-      html.span(
-        [attr.class("library-icon"), attr.attribute("aria-hidden", "true")],
-        [html.text("🗂")],
-      ),
+  html.div([attr.class("library-menu")], [
+    html.span(
+      [attr.class("library-icon"), attr.attribute("aria-hidden", "true")],
+      [html.text("🗂")],
     ),
-    #("menu-" <> int.to_string(model.menu_version), menu),
-    #("notice", notice),
+    menu,
+    notice,
   ])
 }
 
@@ -644,8 +650,8 @@ fn view_cover_panel(model: Model) -> Element(Msg) {
   let template_menu =
     html.select(
       [
-        attr.class("cover-select"),
-        attr.attribute("aria-label", "Add a cover"),
+        attr.class("cover-select cover-template-select"),
+        attr.attribute("aria-label", "Select cover layer"),
         attr.attribute("title", "Add a ready-made cover function to the code"),
         event.on_change(ChooseCover),
       ],
@@ -683,11 +689,7 @@ fn view_cover_panel(model: Model) -> Element(Msg) {
     )
   }
   html.div([attr.class(panel_class)], [
-    // Keyed by cover_menu_version, so it goes back to its prompt after each
-    // choice.
-    keyed.div([attr.class("cover-template")], [
-      #("templates-" <> int.to_string(model.cover_menu_version), template_menu),
-    ]),
+    template_menu,
     html.label(
       [attr.class("cover-eraser"), attr.attribute("title", "Eraser size")],
       [
